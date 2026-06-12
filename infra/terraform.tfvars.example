@@ -1,0 +1,22 @@
+# Copiar a terraform.tfvars (gitignored) y completar. NUNCA commitear valores reales.
+# Los secretos también pueden pasarse por entorno: export TF_VAR_anthropic_api_key=...
+
+aws_region  = "us-east-1"
+project     = "ai-doc-intelligence"
+environment = "dev"
+
+# Imágenes publicadas en ECR (reemplazar ACCOUNT_ID / tag)
+gateway_image    = "REPLACE_ME.dkr.ecr.us-east-1.amazonaws.com/gateway:latest"
+ai_service_image = "REPLACE_ME.dkr.ecr.us-east-1.amazonaws.com/ai-service:latest"
+
+# Config no sensible de la app
+llm_provider   = "mock" # claude | gemini | mock
+vector_store   = "mock" # mock | pinecone
+pinecone_index = "ai-doc-intelligence"
+
+# ── Secretos ──────────────────────────────────────────────────────────────────
+# Dejar VACÍO lo que no uses (p. ej. con llm_provider=mock no hace falta ninguna key).
+# JWT_SECRET y el password de la DB NO van acá: Terraform los genera (random_password).
+anthropic_api_key = "" # solo si llm_provider = claude
+gemini_api_key    = "" # solo si llm_provider = gemini
+pinecone_api_key  = "" # solo si vector_store = pinecone

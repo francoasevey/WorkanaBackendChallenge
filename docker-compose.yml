@@ -1,0 +1,48 @@
+version: "3.9"
+
+services:
+  gateway:
+    build: ./gateway
+    ports:
+      - "8080:8080"
+    env_file: .env
+    depends_on:
+      ai-service:
+        condition: service_started
+      postgres:
+        condition: service_healthy
+    environment:
+      PORT: 8080
+      AI_SERVICE_URL: http://ai-service:8000
+
+  ai-service:
+    build: ./ai-service
+    ports:
+      - "8000:8000"
+    env_file: .env
+    # Local: corre las migraciones y luego el server (DB ya healthy por depends_on).
+    # En prod NO se usa este command: la imagen arranca solo uvicorn (CMD del Dockerfile)
+    # y las migraciones son un one-off task aparte (ver runbook.md).
+    command: sh -c "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: ai_docs
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  postgres_data:
